@@ -11,6 +11,17 @@ Một đội tối thiểu có 4 vai trò. Đội nhỏ hơn thì một người
 | **Editor A — video dài** | Recap, aftermovie, video chính | Cách dựng trong phạm vi brief | Lead |
 | **Editor B — video ngắn** | Reel, short, clip mạng xã hội | Cách dựng trong phạm vi brief | Editor A |
 
+## Người đang giữ vai trò
+
+| Vai trò | Hiện tại (2026-12-09) |
+|---|---|
+| Lead / Producer | Người sáng lập |
+| DIT | Người sáng lập |
+| Editor A | Người sáng lập |
+| Editor B | Người sáng lập |
+
+Chưa ai được giao chính thức. Cách chọn người: xem bài thử năng lực trong `ke-nhiem.md`. Ưu tiên giao **DIT** trước.
+
 ## Ma trận quyết định
 
 | Quyết định | Ai quyết | Ai được báo | Ai phủ quyết |

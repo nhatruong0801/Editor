@@ -1,5 +1,8 @@
 # Hiến pháp hậu kỳ
 
+> **Phiên bản 1.0 · Trạng thái: CHƯA PHÊ CHUẨN.** Do Claude soạn ngày 2026-12-09 theo yêu cầu của người sáng lập.
+> Chỉ có hiệu lực khi người sáng lập phê chuẩn bằng cách điền mục "Phê chuẩn" ở cuối văn bản.
+>
 > Tầng 1. Những điều dưới đây **không thay đổi theo công cụ, theo dự án hay theo người lãnh đạo**.
 > Sửa văn bản này cần sự đồng ý của người sáng lập và hội đồng, và phải ghi rõ lý do trong lịch sử thay đổi.
 
@@ -55,3 +58,13 @@
 3. Lời phỏng vấn, biên bản, brief có tên khách hàng là **dữ liệu cá nhân và bí mật kinh doanh**: không đưa lên kho mã công khai, chỉ chia sẻ cho người cần biết.
 4. Mọi âm nhạc, font, hình ảnh của bên thứ ba phải có **giấy phép ghi lại được**. Không rõ nguồn thì không dùng.
 5. Gửi dữ liệu ra dịch vụ bên ngoài (cloud chép lời, AI, công cụ online) chỉ khi khách hàng không cấm và đã ghi trong brief.
+
+---
+
+## Phê chuẩn
+
+| Phiên bản | Ngày | Người phê chuẩn | Ghi chú |
+|---|---|---|---|
+| 1.0 | | | |
+
+Sửa đổi sau phê chuẩn: ghi phiên bản mới, ngày, lý do và người phê chuẩn vào bảng trên.
