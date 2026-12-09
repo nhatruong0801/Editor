@@ -15,6 +15,9 @@ Python 3.10+ và FFmpeg. Không cần cài thư viện nào khác cho phần lõ
 | `run.py` | 4 + 5 | Chạy proxy và phân tích một lần |
 | `kiem_tra_may.py` | — | Kiểm tra máy đã cài đủ FFmpeg, Whisper, librosa chưa |
 | `qc.py` | 9. Kiểm tra | Tên file, thời lượng, tỉ lệ khung, codec, frame rate, bitrate, độ to âm thanh, đỉnh âm, khung đen; ghi `so-lieu-qc.csv` |
+| `duyet_mau.py` | 7b. Duyệt mẫu lô | Rút mẫu ngẫu nhiên từ lô 1–100 clip, người duyệt điền đạt/lỗi, kết luận lô được giao hay không theo ngưỡng của công thức (Hiến pháp 4.3) |
+| `luu_ho_so.py` | Sao lưu | Chép hồ sơ dự án (brief, log checksum, lời thoại, số liệu) ra ổ Master và Drive, giữ bản cũ. `ingest.py` tự gọi |
+| `kiem_tra_kho.py` | Lưu trữ | Đọc lại toàn bộ footage, so với checksum lúc nhập: bắt file hỏng âm thầm, file thiếu. Chạy 6 tháng/lần và sau khi chuyển kho |
 
 ## Cài đặt
 

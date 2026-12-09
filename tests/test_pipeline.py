@@ -314,6 +314,108 @@ class PipelineTest(unittest.TestCase):
             self.assertRegex(out, f"❌ {loi}")
 
 
+    # ---------- Hồ sơ dự án, kho lưu trữ, duyệt mẫu ----------
+
+    def test_nhap_the_tu_sao_luu_ho_so_ra_o_dich(self):
+        card = self.tmp / "CARD"
+        make_sony_card(card, 440)
+        self.ingest(card)
+        for m in (self.m1, self.m2):
+            log = m / "2026-01_Test-Du-An" / "Ho-So" / "ingest-log.csv"
+            self.assertTrue(log.exists(), f"log checksum phải có bản ở {m}")
+            self.assertEqual(log.read_bytes(), (self.proj / "ingest-log.csv").read_bytes())
+
+    def test_luu_ho_so_giu_ban_cu_khong_ghi_de(self):
+        brief = self.proj / "brief.md"
+        brief.write_text("bản 1", encoding="utf-8")
+        code, out = run_main("luu_ho_so", "--du-an", self.proj, "--dich", self.m1)
+        self.assertEqual(code, 0, out)
+        brief.write_text("bản 2", encoding="utf-8")
+        code, out = run_main("luu_ho_so", "--du-an", self.proj, "--dich", self.m1)
+        self.assertEqual(code, 0, out)
+        ho_so = self.media / "Ho-So"
+        self.assertEqual((ho_so / "brief.md").read_text(encoding="utf-8"), "bản 2")
+        cu = list((ho_so / "_ban-cu").rglob("brief.md"))
+        self.assertEqual([c.read_text(encoding="utf-8") for c in cu], ["bản 1"], "bản cũ phải được giữ lại")
+        code, out = run_main("luu_ho_so", "--du-an", self.proj, "--dich", self.m1)
+        self.assertIn("0 file mới/đổi", out)
+
+    def test_kiem_tra_kho_bat_file_hong_va_thieu(self):
+        card = self.tmp / "CARD"
+        make_sony_card(card, 440)
+        self.ingest(card)
+        code, out = run_main("kiem_tra_kho", "--du-an", self.proj, "--o", self.m1, self.m2)
+        self.assertEqual(code, 0, out)
+        roll = self.media / "01_Raw" / "D1" / "CAM-A" / "ROLL-01"
+        clip = roll / "PRIVATE" / "M4ROOT" / "CLIP" / "C0001.MP4"
+        data = bytearray(clip.read_bytes())
+        data[len(data) // 2] ^= 0xFF  # bit rot: cùng dung lượng, khác nội dung
+        clip.write_bytes(bytes(data))
+        (roll / "PRIVATE" / "M4ROOT" / "CLIP" / "C0001M01.XML").unlink()
+        code, out = run_main("kiem_tra_kho", "--du-an", self.proj, "--o", self.m1)
+        self.assertEqual(code, 2, out)
+        self.assertIn("SAI CHECKSUM: D1/CAM-A/ROLL-01/PRIVATE/M4ROOT/CLIP/C0001.MP4", out)
+        self.assertIn("THIẾU: D1/CAM-A/ROLL-01/PRIVATE/M4ROOT/CLIP/C0001M01.XML", out)
+        code, out = run_main("kiem_tra_kho", "--du-an", self.proj, "--o", self.m2)
+        self.assertEqual(code, 0, "ổ còn lại vẫn nguyên vẹn")
+
+    def _lo_gia(self, n: int, qc_dat: bool = True) -> list[Path]:
+        review = self.media / "03_Review"
+        files = []
+        with (self.proj / "so-lieu-qc.csv").open("w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow(["thoi_gian", "file", "dat", "so_loi", "loi"])
+            for i in range(1, n + 1):
+                f = review / f"Test-Du-An_Clip-{i}_9x16_v01.mp4"
+                f.write_bytes(b"x")
+                files.append(f)
+                w.writerow(["2026-01-01T00:00:00", f.name, int(qc_dat), 0, ""])
+        return files
+
+    def _duyet(self, lo: str, so_loi: int) -> None:
+        path = self.proj / "duyet-mau" / f"{lo}.csv"
+        lines = path.read_text(encoding="utf-8-sig").splitlines(keepends=True)
+        head, body = lines[0], lines[1:]
+        rows = list(csv.DictReader(body))
+        loi = so_loi
+        for r in rows:
+            if r["trong_mau"] == "1":
+                r["ket_qua"] = "loi" if loi > 0 else "dat"
+                loi -= 1
+        with path.open("w", newline="", encoding="utf-8-sig") as fh:
+            fh.write(head)
+            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+            w.writeheader()
+            w.writerows(rows)
+
+    def test_duyet_mau_lo_100_clip(self):
+        files = self._lo_gia(100)
+        code, out = run_main("duyet_mau", "rut", "--du-an", self.proj, "--lo", "lo1", "--seed", "7", *files)
+        self.assertEqual(code, 0, out)
+        text = (self.proj / "duyet-mau" / "lo1.csv").read_text(encoding="utf-8-sig").splitlines()
+        rows = list(csv.DictReader(ln for ln in text if not ln.startswith("#")))
+        self.assertEqual(sum(r["trong_mau"] == "1" for r in rows), 10, "100 clip × 10% = 10 clip mẫu")
+        code, out = run_main("duyet_mau", "rut", "--du-an", self.proj, "--lo", "lo1", *files)
+        self.assertNotEqual(code, 0, "không được rút lại để chọn mẫu khác")
+
+        code, out = run_main("duyet_mau", "ket-luan", "--du-an", self.proj, "--lo", "lo1")
+        self.assertEqual(code, 1, "chưa duyệt thì chưa được giao")
+        self._duyet("lo1", so_loi=1)
+        code, out = run_main("duyet_mau", "ket-luan", "--du-an", self.proj, "--lo", "lo1")
+        self.assertEqual(code, 0, f"1/10 lỗi = 10% = ngưỡng thì được giao:\n{out}")
+        self._duyet("lo1", so_loi=2)
+        code, out = run_main("duyet_mau", "ket-luan", "--du-an", self.proj, "--lo", "lo1")
+        self.assertEqual(code, 1, "2/10 lỗi vượt ngưỡng thì không được giao")
+
+    def test_duyet_mau_chan_lo_chua_qua_qc(self):
+        files = self._lo_gia(5, qc_dat=False)
+        run_main("duyet_mau", "rut", "--du-an", self.proj, "--lo", "lo2", *files)
+        self._duyet("lo2", so_loi=0)
+        code, out = run_main("duyet_mau", "ket-luan", "--du-an", self.proj, "--lo", "lo2")
+        self.assertEqual(code, 1, out)
+        self.assertIn("chưa ĐẠT kiểm tra kỹ thuật", out)
+
+
 class RecipeTest(unittest.TestCase):
     def test_moi_cong_thuc_doc_duoc_va_du_khoa_may(self):
         from common import RECIPES, parse_flat_yaml

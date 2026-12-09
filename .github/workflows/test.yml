@@ -1,0 +1,23 @@
+# Mỗi lần đẩy code lên GitHub, máy của GitHub tự chạy bộ test.
+# Test đỏ = thay đổi đó làm vỡ một công đoạn: không được gộp vào main.
+name: Kiem tra pipeline
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Cài numpy (cho test ghép âm thanh)
+        run: pip install numpy
+      - name: Chạy bộ test
+        run: python3 tests/test_pipeline.py

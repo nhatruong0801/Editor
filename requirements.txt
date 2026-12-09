@@ -1,0 +1,10 @@
+# Thư viện TÙY CHỌN của pipeline. Phần chính chỉ cần Python 3.10+ và FFmpeg 6+.
+# Phiên bản dưới đây là bản đã chạy bộ test đạt (2026-12-09, Python 3.13, FFmpeg 6.1).
+# Nâng phiên bản = quyết định kỹ thuật: nâng xong phải chạy python3 tests/test_pipeline.py.
+#
+#   pip install -r requirements.txt
+
+numpy==2.5.3            # ghép âm thanh thu riêng (sync_am_thanh.py)
+librosa==1.0.1          # bắt beat nhạc (tín hiệu "beat")
+faster-whisper==1.2.1   # chép lời (tín hiệu "loi_noi")
+openai-whisper==20250625  # chép lời dự phòng khi faster-whisper không tải được model

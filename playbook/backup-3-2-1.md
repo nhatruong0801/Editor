@@ -49,3 +49,28 @@ ví dụ: 500GB ở 100Mbps ≈ 11 giờ
 ```
 
 Cloud dùng cho: bản review, bản giao, tài liệu, proxy (nếu cần làm từ xa).
+
+## Hồ sơ dự án cũng phải có 3 bản
+
+Hồ sơ dự án (`projects/<du-an>/`: brief, `ingest-log.csv` chứa checksum, lời thoại, danh sách dựng, số liệu)
+**không lên GitHub** vì có dữ liệu khách hàng. Nếu chỉ nằm trên laptop thì laptop hỏng là mất luôn bằng chứng
+checksum của footage.
+
+- `ingest.py` tự chép hồ sơ sang `<ổ>/<du-an>/Ho-So/` trên mọi ổ đích sau mỗi lần nhập thẻ.
+- Cuối mỗi ngày làm việc chạy thêm:
+  ```bash
+  python3 pipeline/luu_ho_so.py --du-an projects/<du-an> --dich /Volumes/MASTER_1 /Volumes/MASTER_2
+  ```
+- File đã đổi không bị ghi đè mất: bản cũ nằm trong `Ho-So/_ban-cu/<thời gian>/`.
+
+## Kiểm tra toàn vẹn kho (fixity check)
+
+Ổ cứng hỏng **âm thầm**: file vẫn còn, dung lượng vẫn đúng, nhưng nội dung đã sai. Không kiểm tra thì chỉ biết khi cần dùng.
+
+| Khi nào | Lệnh |
+|---|---|
+| Mỗi 6 tháng, với mọi ổ lưu trữ | `python3 pipeline/kiem_tra_kho.py --du-an projects/<du-an> --o /Volumes/<ổ>` |
+| Sau khi chuyển kho sang ổ mới (Hiến pháp 1.4) | Như trên, với ổ mới. **Chỉ xóa ổ cũ khi ổ mới báo 🟢** |
+| Trước khi xóa footage trên bất kỳ ổ nào | Kiểm tra các ổ còn lại trước |
+
+Ổ báo 🔴: không xóa bản nào khác. Chép lại file lỗi từ ổ còn đúng, rồi kiểm tra lại.

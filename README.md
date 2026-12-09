@@ -59,6 +59,8 @@ playbook/             Quy trình chuẩn (người đọc)
 recipes/              Công thức ngách (người và máy cùng đọc)
 pipeline/             Script tự động (Python + FFmpeg)
 tests/                Bộ test tự động: chạy trước và sau mỗi lần sửa script
+requirements.txt      Thư viện tùy chọn, ghim phiên bản đã test
+.github/workflows/    GitHub tự chạy bộ test mỗi lần đẩy code
 projects/_mau/        Khung một dự án
 ```
 

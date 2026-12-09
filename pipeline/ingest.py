@@ -27,6 +27,7 @@ from datetime import datetime
 from pathlib import Path
 
 from common import die, human_size, is_junk, load_project, sha256_file
+from luu_ho_so import backup_all
 
 LOG_FIELDS = ["thoi_gian", "nguoi_nhap", "the_nho", "the_id", "ngay", "may", "roll",
               "file_goc", "dung_luong_byte", "sha256", "dich", "ket_qua"]
@@ -187,6 +188,10 @@ def main() -> None:
                 })
 
     print(f"\nLog: {log_path}")
+    # Log checksum là bằng chứng duy nhất của footage: không để nó chỉ nằm trên laptop
+    log_safe = backup_all(proj, dest_roots, quiet=True)
+    if not log_safe:
+        print("⚠️  Chưa sao lưu được hồ sơ dự án ra ổ đích. Chạy pipeline/luu_ho_so.py.")
     if ok_all and len(dest_roots) >= 2:
         print("🟢 AN TOÀN ĐỂ FORMAT THẺ / XÓA NGUỒN (đủ 2 bản, checksum khớp toàn bộ thẻ).")
     elif ok_all:
