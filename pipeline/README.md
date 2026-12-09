@@ -9,6 +9,7 @@ Python 3.10+ và FFmpeg. Không cần cài thư viện nào khác cho phần lõ
 | `proxy.py` | 4. Proxy | Tạo proxy 1080p ProRes Proxy vào `09_Proxy/` |
 | `analyze.py` | 5. Phân tích | Tìm cảnh cắt, đoạn nhiều chuyển động, đoạn âm thanh to, lời nói, beat (theo công thức ngách) → `goi-y-canh.csv` |
 | `run.py` | 4 + 5 | Chạy proxy và phân tích một lần |
+| `kiem_tra_may.py` | — | Kiểm tra máy đã cài đủ FFmpeg, Whisper, librosa chưa |
 | `qc.py` | 9. Kiểm tra | Tên file, thời lượng, tỉ lệ khung, độ to âm thanh, đỉnh âm, khung đen |
 
 ## Cài đặt
@@ -21,7 +22,14 @@ winget install ffmpeg
 
 # Tùy chọn: chép lời và nhận diện beat
 pip install faster-whisper librosa
+
+# Kiểm tra máy đã sẵn sàng chưa (chạy trên mọi máy mới)
+python3 pipeline/kiem_tra_may.py --day-du
 ```
+
+> **Lưu ý tốc độ:** chép lời bằng Whisper trên CPU chạy khoảng 0.3–1 lần thời lượng video (model `small`).
+> Event 4 ngày có thể có hàng chục giờ footage: chỉ bật `loi_noi` cho ngách thật sự cần (có người nói),
+> hoặc chạy qua đêm. Máy có GPU NVIDIA hoặc Mac chip M chạy nhanh hơn nhiều.
 
 ## Cấu trúc media chuẩn (trên ổ Master, NAS hoặc Drive)
 
