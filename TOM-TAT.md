@@ -94,7 +94,7 @@ Windows: dùng `python` thay `python3`, ổ là `E:\`, gõ cả lệnh trên m�
 ## 7. Chưa kiểm chứng
 
 - **Chưa chạy với footage thật.** Mọi bài test dùng video giả lập, nên độ chính xác chép lời tiếng Việt và tốc độ 4K còn chưa biết.
-- GitHub Actions: lượt chạy đầu đang xếp hàng, chưa thấy kết quả.
+- GitHub Actions đã chạy bộ test trên máy của GitHub: **đạt** (commit a391daa).
 
 ## 8. Việc chỉ người sáng lập làm được
 
