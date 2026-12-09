@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -30,6 +31,13 @@ def need(tool: str) -> str:
     if not path:
         die(f"Thiếu công cụ '{tool}'. Cài FFmpeg rồi chạy lại.")
     return path
+
+
+def slugify(text: str) -> str:
+    """Bỏ dấu tiếng Việt, thay khoảng trắng và ký tự lạ bằng '-'."""
+    text = text.replace("đ", "d").replace("Đ", "D")
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^A-Za-z0-9_]+", "-", text).strip("-")
 
 
 # ---------- Công thức ngách ----------

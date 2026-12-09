@@ -8,6 +8,7 @@ Python 3.10+ và FFmpeg. Không cần cài thư viện nào khác cho phần lõ
 | `ingest.py` | 3. Nhập dữ liệu | Copy vào nhiều ổ, kiểm tra SHA-256, đổi tên chuẩn, ghi `ingest-log.csv`, báo có được format thẻ không |
 | `proxy.py` | 4. Proxy | Tạo proxy 1080p ProRes Proxy vào `09_Proxy/` |
 | `analyze.py` | 5. Phân tích | Tìm cảnh cắt, đoạn nhiều chuyển động, đoạn âm thanh to, lời nói, beat (theo công thức ngách) → `goi-y-canh.csv` |
+| `xuat_loi.py` | 6. Chọn cảnh | Xuất lời thoại thành phụ đề `.srt` và `bien-ban.md` để chọn câu (dùng cho phỏng vấn, vlog) |
 | `run.py` | 4 + 5 | Chạy proxy và phân tích một lần |
 | `kiem_tra_may.py` | — | Kiểm tra máy đã cài đủ FFmpeg, Whisper, librosa chưa |
 | `qc.py` | 9. Kiểm tra | Tên file, thời lượng, tỉ lệ khung, độ to âm thanh, đỉnh âm, khung đen |

@@ -1,0 +1,19 @@
+# Công thức ngách: Phỏng vấn / Talking head
+# Người và máy cùng đọc file này. Giữ định dạng PHẲNG: mỗi dòng một khóa,
+# danh sách viết trên một dòng dạng [a, b]. Khóa có dấu (*) là máy dùng.
+
+ngach: phong-van  # (*)
+muc_dich: "Rút ra những câu nói giá trị nhất của người được phỏng vấn thành clip ngắn"
+tin_hieu: [loi_noi, canh_cat]  # (*)
+nhip: "theo_nhip_noi, cắt bỏ ờ à và khoảng lặng dài"
+hook: "Câu nói mạnh nhất, gây tò mò hoặc gây tranh luận, đặt ở 3 giây đầu"
+cau_truc: [hook, boi_canh, y_chinh, ket_luan]
+khoanh_khac_bat_buoc: [cau_noi_dat, ten_va_chuc_danh]
+nhac: "Nhạc nền rất nhỏ hoặc không nhạc, không lấn lời"
+mau_sac: "Da người tự nhiên, nền gọn"
+phu_de: "Toàn bộ lời nói, 1-2 dòng, từ khóa in đậm, không che mặt"
+dinh_dang_xuat: [9x16, 16x9]  # (*)
+thoi_luong_giay: [20, 90]  # (*)
+loudness_lufs: -14  # (*)
+ty_le_duyet_mau: 0.1  # (*)
+nguong_loi_toi_da: 0.1  # (*)

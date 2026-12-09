@@ -12,6 +12,7 @@ Mỗi ngách là **một file**. Muốn mở ngách mới: copy `_mau.yaml`, đ�
 | `vlog.yaml` | Vlog | lời nói, cảnh cắt |
 | `vo-thuat.yaml` | Võ thuật | chuyển động, độ ồn, cảnh cắt |
 | `nhac.yaml` | Nhạc / Biểu diễn | beat, cảnh cắt, độ ồn |
+| `phong-van.yaml` | Phỏng vấn / Talking head | lời nói, cảnh cắt |
 
 ## Các tín hiệu máy hiểu (`tin_hieu`)
 

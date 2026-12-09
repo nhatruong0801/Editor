@@ -8,20 +8,11 @@ Ví dụ:
 from __future__ import annotations
 
 import argparse
-import re
 import shutil
-import unicodedata
 from datetime import date
 from pathlib import Path
 
-from common import MEDIA_DIRS, REPO, die, load_recipe
-
-
-def slugify(text: str) -> str:
-    text = text.replace("đ", "d").replace("Đ", "D")
-    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
-    text = re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-")
-    return text
+from common import MEDIA_DIRS, REPO, die, load_recipe, slugify
 
 
 def main() -> None:

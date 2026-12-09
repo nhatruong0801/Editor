@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nhập dữ liệu từ thẻ nhớ: copy có checksum vào nhiều ổ, đổi tên chuẩn, ghi log.
+"""Nhập dữ liệu từ thẻ nhớ hoặc thư mục footage có sẵn: copy có checksum vào nhiều ổ, đổi tên chuẩn, ghi log.
 
 Quy tắc (Hiến pháp, Điều 1): chỉ khi script báo "AN TOÀN ĐỂ FORMAT THẺ" mới được trả thẻ.
 
@@ -17,7 +17,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
-from common import die, load_project, media_files, sha256_file
+from common import die, load_project, media_files, sha256_file, slugify
 
 LOG_FIELDS = ["thoi_gian", "nguoi_nhap", "the_nho", "ngay", "may", "file_goc",
               "file_moi", "dung_luong_byte", "sha256", "dich", "ket_qua"]
@@ -25,7 +25,8 @@ LOG_FIELDS = ["thoi_gian", "nguoi_nhap", "the_nho", "ngay", "may", "file_goc",
 
 def new_name(src: Path, day: int, cam: str) -> str:
     prefix = f"D{day}_CAM-{cam}_"
-    return src.name if src.name.startswith(prefix) else prefix + src.name
+    clean = slugify(src.stem) + src.suffix  # bỏ dấu, bỏ khoảng trắng (playbook/dat-ten.md)
+    return clean if clean.startswith(prefix) else prefix + clean
 
 
 def main() -> None:
@@ -99,7 +100,7 @@ def main() -> None:
     gb = total / 1e9
     print(f"\nTổng: {len(files)} file, {gb:.2f} GB, {len(args.dich)} ổ đích. Log: {log_path}")
     if ok_all and len(args.dich) >= 2:
-        print("🟢 AN TOÀN ĐỂ FORMAT THẺ (đã đủ 2 bản, checksum khớp).")
+        print("🟢 AN TOÀN ĐỂ FORMAT THẺ / XÓA NGUỒN (đã đủ 2 bản, checksum khớp).")
     elif ok_all:
         print("🟡 Checksum khớp nhưng mới có 1 bản. CHƯA được format thẻ.")
     else:
