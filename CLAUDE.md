@@ -1,0 +1,20 @@
+# Repo Editor — hệ thống hậu kỳ tự vận hành
+
+Đây là hệ thống làm video cho mọi ngách, gồm 3 tầng:
+
+1. `hien-phap.md` — luật bất biến. Không sửa khi người dùng chưa yêu cầu rõ ràng.
+2. `playbook/` + `recipes/` — quy trình chuẩn và công thức từng ngách.
+3. `pipeline/` — script Python + FFmpeg chạy các công đoạn.
+
+## Khi người dùng muốn dựng clip
+
+Dùng skill `dung-clip` (`.claude/skills/dung-clip/SKILL.md`), đi đủ các bước, không bỏ qua cổng nào.
+
+## Quy tắc khi sửa repo
+
+- Không bao giờ đưa file media vào Git (`.gitignore` đã chặn).
+- Không ghi mật khẩu hay thông tin truy cập vào repo.
+- Đổi công cụ thì không đổi đầu vào/đầu ra của công đoạn.
+- Mở ngách mới bằng cách thêm file trong `recipes/`, không viết quy trình mới.
+- Mọi script phải chạy lại được an toàn và không ghi đè footage gốc.
+- Người dùng giao tiếp bằng tiếng Việt.
