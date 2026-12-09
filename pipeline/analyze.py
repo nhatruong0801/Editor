@@ -28,7 +28,7 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
-from common import VIDEO_EXT, die, has_audio, load_project, load_recipe, media_files, need, probe
+from common import VIDEO_EXT, clip_id, die, has_audio, media_files, need, probe, project_recipe
 
 PTS = re.compile(r"pts_time:([\d.]+)")
 SCENE = re.compile(r"lavfi\.scene_score=([\d.]+)")
@@ -108,6 +108,9 @@ def analyze_loudness(path: Path) -> list[dict]:
     return segments_above(loud, thr)
 
 
+_MODELS: dict = {}  # nạp model Whisper một lần cho cả lô, không nạp lại cho từng file
+
+
 def analyze_speech(path: Path) -> list[dict] | str:
     """Chép lời. Thử faster-whisper trước, lỗi (chưa cài, không tải được model) thì thử openai-whisper.
 
@@ -123,14 +126,20 @@ def analyze_speech(path: Path) -> list[dict] | str:
     errors = []
     try:
         from faster_whisper import WhisperModel
-        segs, _ = WhisperModel(size, compute_type="int8").transcribe(str(path), language=lang)
+        key = ("fw", size)
+        if key not in _MODELS:
+            _MODELS[key] = WhisperModel(size, compute_type="int8")
+        segs, _ = _MODELS[key].transcribe(str(path), language=lang)
         return [{"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()}
                 for s in segs if keep(s.no_speech_prob, s.avg_logprob)]
     except Exception as e:  # chưa cài, mạng chặn tải model...
         errors.append(f"faster-whisper: {type(e).__name__}")
     try:
         import whisper
-        res = whisper.load_model(size).transcribe(str(path), language=lang, fp16=False)
+        key = ("ow", size)
+        if key not in _MODELS:
+            _MODELS[key] = whisper.load_model(size)
+        res = _MODELS[key].transcribe(str(path), language=lang, fp16=False)
         return [{"start": round(s["start"], 2), "end": round(s["end"], 2), "text": s["text"].strip()}
                 for s in res["segments"] if keep(s["no_speech_prob"], s["avg_logprob"])]
     except Exception as e:
@@ -152,9 +161,9 @@ def analyze_beats(path: Path) -> list[float] | str:
         return [round(float(t), 3) for t in librosa.frames_to_time(frames, sr=sr)]
 
 
-def analyze_file(path: Path, signals: list[str]) -> dict:
+def analyze_file(path: Path, signals: list[str], cid: str) -> dict:
     info = probe(path)
-    result = {"file": path.name, "duong_dan": str(path), "tin_hieu": signals}
+    result = {"clip": cid, "file": path.name, "duong_dan": str(path), "tin_hieu": signals}
     if "canh_cat" in signals or "chuyen_dong" in signals:
         cuts, motion = analyze_scenes(path)
         if "canh_cat" in signals:
@@ -185,15 +194,14 @@ def suggestions(results: list[dict]) -> list[dict]:
                     score, note = w * (1 + (s["peak"] + 70) / 70), f"âm thanh đỉnh {s['peak']} LUFS"
                 else:
                     score, note = w * (1 + s["peak"] * 5), f"chuyển động {s['peak']}"
-                rows.append({"file": r["file"], "bat_dau": s["start"], "ket_thuc": s["end"],
+                rows.append({"file": r.get("clip", r["file"]), "bat_dau": s["start"], "ket_thuc": s["end"],
                              "ly_do": sig, "ghi_chu": note, "diem": round(score, 3)})
     return sorted(rows, key=lambda x: -x["diem"])
 
 
 def analyze_all(project: Path, media: Path) -> None:
     need("ffmpeg")
-    cfg = load_project(project)
-    recipe = load_recipe(cfg["ngach"])
+    recipe = project_recipe(project)
     signals = recipe.get("tin_hieu", [])
     src_dir = media / "09_Proxy"
     if not src_dir.is_dir() or not media_files(src_dir, VIDEO_EXT):
@@ -207,12 +215,15 @@ def analyze_all(project: Path, media: Path) -> None:
     out_dir.mkdir(exist_ok=True)
     results = []
     for f in files:
-        out = out_dir / f"{f.stem}.json"
+        cid = clip_id(f.relative_to(src_dir))
+        out = out_dir / f"{cid}.json"
         if out.exists():
-            results.append(json.loads(out.read_text(encoding="utf-8")))
-            continue
-        print(f"🔎 Phân tích ({', '.join(signals)}): {f.name}")
-        r = analyze_file(f, signals)
+            old = json.loads(out.read_text(encoding="utf-8"))
+            if old.get("tin_hieu") == signals:  # công thức đổi tín hiệu thì phân tích lại
+                results.append(old)
+                continue
+        print(f"🔎 Phân tích ({', '.join(signals)}): {cid}")
+        r = analyze_file(f, signals, cid)
         out.write_text(json.dumps(r, ensure_ascii=False, indent=2), encoding="utf-8")
         results.append(r)
 

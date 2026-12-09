@@ -18,4 +18,6 @@ Dùng skill `dung-clip` (`.claude/skills/dung-clip/SKILL.md`), đi đủ các b�
 - Mở ngách mới bằng cách thêm file trong `recipes/`, không viết quy trình mới.
 - Mọi script phải chạy lại được an toàn và không ghi đè footage gốc.
 - Dựng bản thô bằng `pipeline/dung_tho.py`, không tự gọi FFmpeg.
+- Sửa bất cứ gì trong `pipeline/`: chạy `python3 tests/test_pipeline.py` trước và sau. Test hỏng thì không commit. Tính năng mới phải có test.
+- Không bao giờ đổi tên file gốc của máy quay.
 - Người dùng giao tiếp bằng tiếng Việt.

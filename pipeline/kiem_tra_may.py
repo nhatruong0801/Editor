@@ -8,6 +8,7 @@ Ví dụ:
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import shutil
 import subprocess
 import sys
@@ -44,12 +45,13 @@ def main() -> None:
         import faster_whisper
         line(True, "faster-whisper", f"{faster_whisper.__version__} — tín hiệu loi_noi dùng được")
     except ImportError:
-        try:
-            import whisper  # noqa: F401
+        if importlib.util.find_spec("whisper"):
             line(True, "openai-whisper", "có — tín hiệu loi_noi dùng được")
-        except ImportError:
+        else:
             line(None, "whisper", "chưa cài — tín hiệu loi_noi sẽ bị bỏ qua (pip install faster-whisper)")
 
+    line(bool(importlib.util.find_spec("numpy")), "numpy",
+         "có — ghép âm thanh dùng được" if importlib.util.find_spec("numpy") else "chưa cài (pip install numpy)")
     try:
         import librosa
         line(True, "librosa", f"{librosa.__version__} — tín hiệu beat dùng được")

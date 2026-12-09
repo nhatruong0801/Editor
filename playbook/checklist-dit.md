@@ -14,8 +14,8 @@
 
 - [ ] Ghi nhận thẻ: của máy nào, ai giao, lúc mấy giờ
 - [ ] Chạy `pipeline/ingest.py` vào **cả Master 1 và Master 2**
-- [ ] Script báo **checksum OK cho mọi file** trên cả 2 ổ
-- [ ] Kiểm tra số file trên thẻ bằng số file trong log
+- [ ] Script báo **🟢** (checksum OK cho mọi file của thẻ, kể cả XML và file phụ, trên cả 2 ổ)
+- [ ] Ghi số ROLL script vừa đặt lên nhãn thẻ (ví dụ D1 / CAM-A / ROLL-02)
 - [ ] Mở ngẫu nhiên 1–2 file để xem có phát được không
 - [ ] **Chỉ khi tất cả các mục trên đạt:** dán nhãn "ĐÃ BACKUP" lên thẻ và trả cho quay phim
 - [ ] Chạy proxy (`pipeline/run.py` hoặc `pipeline/proxy.py`)

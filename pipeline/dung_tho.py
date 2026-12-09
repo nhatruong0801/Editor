@@ -3,7 +3,7 @@
 
 Đầu vào: một file CSV có các cột
     clip      tên clip đầu ra (ví dụ 1, 2, Hook-CEO). Dòng để trống cột này = không dùng
-    file      tên file nguồn (tên trong 01_Raw hoặc 09_Proxy, có hoặc không có _proxy/đuôi file)
+    file      mã clip, ví dụ D1_CAM-A_R01_C0001 (như trong tat-ca-cau.csv và goi-y-canh.csv)
     bat_dau   giây bắt đầu
     ket_thuc  giây kết thúc
     thu_tu    (tùy chọn) thứ tự trong clip; không có thì theo thứ tự dòng
@@ -28,8 +28,8 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
-from common import (VIDEO_EXT, die, has_audio, load_project, load_recipe, media_files, need,
-                    probe, run, slugify)
+from common import (die, find_clip, has_audio, load_project, need, probe, project_recipe, run,
+                    slugify)
 
 FORMATS = {"9x16": (1080, 1920), "16x9": (1920, 1080), "4x5": (1080, 1350), "1x1": (1080, 1080)}
 SUB_STYLE = {
@@ -52,24 +52,19 @@ def reframe_filter(w: int, h: int) -> str:
             f"scale={w}:{h},setsar=1")
 
 
-def find_source(media: Path, name: str) -> Path:
-    stem = Path(name).stem.removesuffix("_proxy")
-    proxy = list((media / "09_Proxy").rglob(f"{stem}_proxy.mov"))
-    if proxy:
-        return proxy[0]  # proxy có tiếng đã ghép (nếu có) và frame rate cố định
-    raw = [p for p in media_files(media / "01_Raw", VIDEO_EXT) if p.stem == stem]
-    if raw:
-        return raw[0]
-    die(f"Không tìm thấy file nguồn '{name}' trong 09_Proxy hoặc 01_Raw")
+def find_source(media: Path, cid: str) -> Path:
+    src = find_clip(media, cid)  # ưu tiên proxy: frame rate cố định, có tiếng đã ghép
+    if not src:
+        die(f"Không tìm thấy clip '{cid}' trong 09_Proxy hoặc 01_Raw")
+    return src
 
 
-def load_transcript(project: Path, src: Path) -> list[dict]:
-    stem = src.stem if src.stem.endswith("_proxy") else f"{src.stem}_proxy"
-    for cand in (project / "analysis" / f"{stem}.json", project / "analysis" / f"{src.stem}.json"):
-        if cand.exists():
-            segs = json.loads(cand.read_text(encoding="utf-8")).get("loi_noi")
-            return segs if isinstance(segs, list) else []
-    return []
+def load_transcript(project: Path, cid: str) -> list[dict]:
+    f = project / "analysis" / f"{cid}.json"
+    if not f.exists():
+        return []
+    segs = json.loads(f.read_text(encoding="utf-8")).get("loi_noi")
+    return segs if isinstance(segs, list) else []
 
 
 def srt_time(sec: float) -> str:
@@ -135,7 +130,7 @@ def build_clip(name: str, segs: list[dict], project: Path, media: Path, fmt: str
         parts.append(out)
         real = float(probe(out)["format"]["duration"])
 
-        for s in load_transcript(project, src):  # phụ đề: lấy phần lời nằm trong đoạn đã cắt
+        for s in load_transcript(project, seg["file"]):  # phụ đề: lấy phần lời nằm trong đoạn đã cắt
             a, b = max(s["start"], start), min(s["end"], end)
             if b - a > 0.2:
                 srt.append((t_line + a - start, t_line + b - start, s["text"]))
@@ -187,7 +182,7 @@ def main() -> None:
     need("ffmpeg")
 
     project, media = Path(a.du_an), Path(a.media)
-    recipe = load_recipe(load_project(project)["ngach"])
+    recipe = project_recipe(project)
     fmt = a.ti_le or str((recipe.get("dinh_dang_xuat") or ["16x9"])[0])
     target = float(recipe.get("loudness_lufs", -14))
     lo, hi = (recipe.get("thoi_luong_giay") or [0, 10**6])[:2]

@@ -5,8 +5,8 @@ Python 3.10+ và FFmpeg. Không cần cài thư viện nào khác cho phần lõ
 | Script | Công đoạn | Việc làm |
 |---|---|---|
 | `new_project.py` | 1. Brief | Tạo thư mục dự án từ `projects/_mau`, tạo sẵn cấu trúc media |
-| `ingest.py` | 3. Nhập dữ liệu | Copy vào nhiều ổ, kiểm tra SHA-256, đổi tên chuẩn, ghi `ingest-log.csv`, báo có được format thẻ không |
-| `proxy.py` | 4. Proxy | Tạo proxy 1080p ProRes Proxy vào `09_Proxy/`, tự ép video VFR (điện thoại) về frame rate cố định |
+| `ingest.py` | 3. Nhập dữ liệu | Copy **nguyên vẹn** cả thẻ (giữ tên và cấu trúc) vào nhiều ổ, mỗi thẻ một ROLL, đọc thẻ một lần, kiểm tra SHA-256 và dung lượng, ghi `ingest-log.csv`, báo có được format thẻ không |
+| `proxy.py` | 4. Proxy | Tạo proxy 1080p ProRes Proxy vào `09_Proxy/`, **giữ tên và timecode** để phần mềm dựng tự nối lại, ép video VFR về frame rate cố định |
 | `analyze.py` | 5. Phân tích | Tìm cảnh cắt, đoạn nhiều chuyển động, đoạn âm thanh to, lời nói, beat (theo công thức ngách) → `goi-y-canh.csv` |
 | `xuat_loi.py` | 6. Chọn cảnh | Xuất lời thoại thành phụ đề `.srt` và `bien-ban.md` để chọn câu (dùng cho phỏng vấn, vlog) |
 | `sync_am_thanh.py` | 4b. Ghép âm thanh | Ghép tiếng micro cài áo / máy ghi âm riêng vào proxy bằng so khớp sóng âm |
@@ -42,11 +42,11 @@ python3 pipeline/kiem_tra_may.py --day-du
 
 ```
 YYYY-MM_Ten-Du-An/
-  01_Raw/D1/CAM-A/D1_CAM-A_C0001.MP4    footage gốc, không bao giờ sửa
+  01_Raw/D1/CAM-A/ROLL-01/...           footage gốc: nguyên cấu trúc thẻ, không bao giờ đổi tên
   02_Assets/                            logo, nhạc, font, đồ họa
   03_Review/                            bản nháp gửi duyệt
   04_Final/                             bản đã duyệt
-  09_Proxy/                             proxy (tạo lại được bất cứ lúc nào)
+  09_Proxy/D1/CAM-A/ROLL-01/...         proxy cùng tên, cùng cấu trúc (tạo lại được bất cứ lúc nào)
 ```
 
 ## Một ngày làm việc
@@ -93,8 +93,19 @@ python3 pipeline/so_lieu.py --du-an $D
 - **Màu:** proxy và bản thô không chuyển màu Log (S-Log, V-Log...) sang màu chuẩn.
 - **Chưa làm:** chạy theo lô với duyệt mẫu tự động, thư mục theo dõi tự chạy.
 
+## Bộ test
+
+```bash
+python3 tests/test_pipeline.py     # khoảng 1 phút, không cần mạng hay footage thật
+```
+
+**Chạy trước và sau mỗi lần sửa script.** Test hỏng thì không được đưa thay đổi lên `main`.
+Thêm tính năng mới thì thêm test cho nó.
+
 ## Nguyên tắc khi sửa pipeline
 
 - Script mô tả **công đoạn**. Đổi công cụ bên trong (ví dụ đổi Whisper sang công cụ khác) không được đổi đầu vào/đầu ra.
 - Mọi script phải **chạy lại được an toàn**: việc đã xong thì bỏ qua, không ghi đè footage gốc.
+- Không đổi tên file gốc. Clip được gọi bằng mã clip `D1_CAM-A_R01_C0001` (xem `playbook/dat-ten.md`).
+- Mỗi dự án giữ bản sao công thức (`cong-thuc.yaml`). Sửa `recipes/` chỉ ảnh hưởng dự án tạo sau đó.
 - Đầu ra là định dạng mở: CSV, JSON, Markdown.

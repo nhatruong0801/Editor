@@ -17,6 +17,12 @@ VIDEO_EXT = {".mp4", ".mov", ".mxf", ".mts", ".m2ts", ".avi", ".mkv", ".braw", "
 AUDIO_EXT = {".wav", ".mp3", ".aac", ".m4a", ".flac", ".bwf"}
 MEDIA_EXT = VIDEO_EXT | AUDIO_EXT
 
+# Rác hệ điều hành: không copy, không xử lý
+JUNK_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini"}
+JUNK_DIRS = {".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems", "System Volume Information"}
+# Proxy/thumbnail do máy quay tự tạo: vẫn được BACKUP (copy nguyên thẻ) nhưng không xử lý như clip
+CAMERA_SIDE_DIRS = {"SUB", "THMBNL", "PROXY", "Proxy", "proxy", "THUMB"}
+
 # Cấu trúc thư mục media chuẩn cho mỗi dự án (trên ổ Master, NAS hoặc Drive)
 MEDIA_DIRS = ["01_Raw", "02_Assets", "03_Review", "04_Final", "09_Proxy"]
 
@@ -85,6 +91,15 @@ def load_recipe(name: str) -> dict:
     return parse_flat_yaml(path.read_text(encoding="utf-8"))
 
 
+def project_recipe(project_dir: Path) -> dict:
+    """Công thức của dự án. Mỗi dự án giữ BẢN SAO công thức tại lúc tạo (cong-thuc.yaml),
+    để sửa công thức ngách sau này không làm thay đổi dự án cũ, và dự án cũ luôn làm lại được."""
+    snap = project_dir / "cong-thuc.yaml"
+    if snap.exists():
+        return parse_flat_yaml(snap.read_text(encoding="utf-8"))
+    return load_recipe(load_project(project_dir)["ngach"])
+
+
 def load_project(project_dir: Path) -> dict:
     cfg = project_dir / "du-an.yaml"
     if not cfg.exists():
@@ -102,11 +117,52 @@ def sha256_file(path: Path, chunk: int = 8 * 1024 * 1024) -> str:
     return h.hexdigest()
 
 
+def human_size(n: float) -> str:
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if n < 1000 or unit == "TB":
+            return f"{n:.1f} {unit}" if unit != "B" else f"{int(n)} B"
+        n /= 1000
+    return f"{n:.1f} TB"
+
+
+def is_junk(path: Path) -> bool:
+    return (path.name in JUNK_NAMES or path.name.startswith("._") or ".dang-" in path.name  # file đang ghi dở
+            or any(part in JUNK_DIRS for part in path.parts))
+
+
 def media_files(root: Path, exts=MEDIA_EXT) -> list[Path]:
+    """File media cần xử lý (bỏ rác hệ điều hành và proxy/thumbnail do máy quay tự tạo)."""
     return sorted(
         p for p in root.rglob("*")
-        if p.is_file() and p.suffix.lower() in exts and not p.name.startswith("._")
+        if p.is_file() and p.suffix.lower() in exts and not is_junk(p)
+        and not any(part in CAMERA_SIDE_DIRS for part in p.relative_to(root).parts[:-1])
     )
+
+
+# ---------- Mã clip ----------
+# File gốc giữ nguyên tên của máy quay (C0001.MP4 có thể lặp lại giữa các thẻ).
+# Mọi thứ sinh ra sau đó (phân tích, lời thoại, gợi ý cảnh) dùng MÃ CLIP duy nhất:
+#     D<ngày>_CAM-<máy>_R<roll>_<tên gốc>      ví dụ D1_CAM-A_R02_C0001
+
+def clip_id(rel: Path) -> str:
+    """rel: đường dẫn tương đối trong 01_Raw hoặc 09_Proxy."""
+    parts = rel.parts
+    if len(parts) >= 4 and parts[0].startswith("D") and parts[1].startswith("CAM-") and parts[2].startswith("ROLL-"):
+        return f"{parts[0]}_{parts[1]}_R{parts[2][5:]}_{slugify(rel.stem)}"
+    return slugify("_".join(list(parts[:-1]) + [rel.stem]))
+
+
+def find_clip(media: Path, cid: str, prefer_proxy: bool = True) -> Path | None:
+    """Tìm file theo mã clip. Ưu tiên proxy (frame rate cố định, có tiếng đã ghép)."""
+    roots = ["09_Proxy", "01_Raw"] if prefer_proxy else ["01_Raw"]
+    for sub in roots:
+        root = media / sub
+        if not root.is_dir():
+            continue
+        for f in media_files(root, VIDEO_EXT):
+            if clip_id(f.relative_to(root)) == cid:
+                return f
+    return None
 
 
 # ---------- FFmpeg ----------

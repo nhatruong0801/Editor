@@ -51,7 +51,7 @@ def main() -> None:
     for f in files:
         data = json.loads(f.read_text(encoding="utf-8"))
         segs = data.get("loi_noi")
-        clip = Path(data["file"]).stem.removesuffix("_proxy")
+        clip = data.get("clip") or Path(data["file"]).stem
         if not isinstance(segs, list):
             md += [f"## {clip}", "", f"_Không có lời thoại: {segs or 'ngách này không bật loi_noi'}_", ""]
             continue

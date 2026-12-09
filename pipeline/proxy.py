@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Tạo proxy 1080p (ProRes Proxy) cho mọi video trong 01_Raw để dựng mượt trên laptop.
 
+Proxy GIỮ NGUYÊN TÊN và TIMECODE của file gốc, nằm trong 09_Proxy với cấu trúc thư mục y hệt 01_Raw,
+để Premiere ("Attach Proxies") và Resolve ("Link Proxy Media") tự nối lại với file gốc khi xuất bản cuối.
+Bỏ qua proxy/thumbnail do máy quay tự tạo (thư mục SUB, THMBNL...).
+
 File đã có proxy sẽ được bỏ qua, nên chạy lại bao nhiêu lần cũng được.
 
 Ví dụ:
@@ -16,7 +20,16 @@ from common import VIDEO_EXT, die, frame_rate, media_files, need, probe, run
 
 def proxy_path(media: Path, raw_file: Path) -> Path:
     rel = raw_file.relative_to(media / "01_Raw")
-    return media / "09_Proxy" / rel.parent / f"{raw_file.stem}_proxy.mov"
+    return media / "09_Proxy" / rel.parent / f"{raw_file.stem}.mov"
+
+
+def source_timecode(info: dict) -> str | None:
+    tags = [info.get("format", {}).get("tags", {})] + [s.get("tags", {}) for s in info.get("streams", [])]
+    for t in tags:
+        for k, v in t.items():
+            if k.lower() == "timecode" and v:
+                return v
+    return None
 
 
 def make_proxy(src: Path, dst: Path, height: int = 1080) -> bool:
@@ -25,8 +38,10 @@ def make_proxy(src: Path, dst: Path, height: int = 1080) -> bool:
     Trả về True nếu file gốc là VFR.
     """
     dst.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dst.with_suffix(".tmp.mov")
-    fps, vfr = frame_rate(probe(src))
+    tmp = dst.with_name(dst.stem + ".dang-tao.mov")
+    info = probe(src)
+    fps, vfr = frame_rate(info)
+    tc = source_timecode(info)
     cfr = ["-fps_mode", "cfr", "-r", f"{round(fps, 3)}"] if vfr and fps else []
     run([
         "ffmpeg", "-y", "-v", "error", "-i", str(src),
@@ -34,7 +49,7 @@ def make_proxy(src: Path, dst: Path, height: int = 1080) -> bool:
         "-vf", f"scale=-2:'min({height},ih)'",
         "-c:v", "prores_ks", "-profile:v", "0", "-pix_fmt", "yuv422p10le",
         "-c:a", "pcm_s16le",
-        "-map_metadata", "0", "-timecode", "00:00:00:00",
+        "-map_metadata", "0", *(["-timecode", tc] if tc else []),
         str(tmp),
     ])
     tmp.rename(dst)  # chỉ đổi tên khi xong, tránh proxy dở dang

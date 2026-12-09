@@ -12,7 +12,7 @@ import shutil
 from datetime import date
 from pathlib import Path
 
-from common import MEDIA_DIRS, REPO, die, load_recipe, slugify
+from common import MEDIA_DIRS, RECIPES, REPO, die, load_recipe, slugify
 
 
 def main() -> None:
@@ -22,11 +22,12 @@ def main() -> None:
     ap.add_argument("--thang", default=date.today().strftime("%Y-%m"), help="YYYY-MM, mặc định là tháng này")
     ap.add_argument("--media", nargs="*", default=[],
                     help="Các ổ/thư mục gốc để tạo sẵn cấu trúc media (Master 1, Master 2, Drive đã mount...)")
+    ap.add_argument("--thu-muc", default=str(REPO / "projects"), help="Nơi tạo hồ sơ dự án (mặc định projects/)")
     args = ap.parse_args()
 
     recipe = load_recipe(args.ngach)  # báo lỗi ngay nếu sai tên ngách
     name = f"{args.thang}_{slugify(args.ten)}"
-    proj = REPO / "projects" / name
+    proj = Path(args.thu_muc) / name
     if proj.exists():
         die(f"Dự án đã tồn tại: {proj}")
 
@@ -38,6 +39,7 @@ def main() -> None:
         f'ngay_tao: "{date.today().isoformat()}"\n',
         encoding="utf-8",
     )
+    shutil.copy2(RECIPES / f"{args.ngach}.yaml", proj / "cong-thuc.yaml")  # bản sao công thức tại thời điểm tạo
     brief = proj / "brief.md"
     brief.write_text(
         brief.read_text(encoding="utf-8")
@@ -46,7 +48,7 @@ def main() -> None:
         .replace("{{MUC_DICH_NGACH}}", str(recipe.get("muc_dich", ""))),
         encoding="utf-8",
     )
-    print(f"✅ Đã tạo dự án: projects/{name}  (ngách: {args.ngach})")
+    print(f"✅ Đã tạo dự án: {proj}  (ngách: {args.ngach})")
 
     for root in args.media:
         base = Path(root) / name

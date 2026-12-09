@@ -53,10 +53,12 @@ playbook/             Quy trình chuẩn (người đọc)
   su-kien-nhieu-ngay.md Kịch bản vận hành event (4 người, 4K, nhiều ngày)
   ke-nhiem.md           Kế nhiệm và diễn tập vắng mặt
   quyen-va-du-lieu.md   Giấy đồng ý, bản quyền, dữ liệu cá nhân
+  nguoi-moi.md          Lộ trình 90 ngày đầu của người mới
   do-luong.md           4 chỉ số và nhịp rà soát
   nhat-ky-cai-tien.md   Mỗi dự án trả lại một bài học
 recipes/              Công thức ngách (người và máy cùng đọc)
 pipeline/             Script tự động (Python + FFmpeg)
+tests/                Bộ test tự động: chạy trước và sau mỗi lần sửa script
 projects/_mau/        Khung một dự án
 ```
 

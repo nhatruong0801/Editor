@@ -47,10 +47,10 @@ Chép lời có thể lâu: báo trước cho người dùng, chạy nền nếu
 
 - Đọc `goi-y-canh.csv` và (nếu có) `loi-thoai/bien-ban.md`, `loi-thoai/tat-ca-cau.csv`.
 - Đọc công thức ngách: `hook`, `cau_truc`, `khoanh_khac_bat_buoc`, `thoi_luong_giay`.
-- Đề xuất cho **mỗi clip** một danh sách đoạn theo đúng `cau_truc`, ghi rõ file, mốc bắt đầu–kết thúc, lý do chọn. Với phỏng vấn: câu mạnh nhất làm hook trong 3 giây đầu. Tổng thời lượng phải nằm trong `thoi_luong_giay`.
+- Đề xuất cho **mỗi clip** một danh sách đoạn theo đúng `cau_truc`, ghi rõ **mã clip** (ví dụ `D1_CAM-A_R01_C0001`), mốc bắt đầu–kết thúc, lý do chọn. Với phỏng vấn: câu mạnh nhất làm hook trong 3 giây đầu. Tổng thời lượng phải nằm trong `thoi_luong_giay`.
 - Lời thoại do Whisper chép có thể sai hoặc bị bịa trên đoạn ồn: nói rõ với người dùng câu nào nghi ngờ.
 - Cho người dùng duyệt danh sách trước khi dựng. Con người giữ gu (Hiến pháp, Điều 7).
-- Khi đã duyệt: ghi lựa chọn vào cột `clip` (và `thu_tu` nếu cần) của `loi-thoai/tat-ca-cau.csv`, hoặc tạo `projects/<du-an>/danh-sach-dung.csv` với các cột `clip, thu_tu, file, bat_dau, ket_thuc`.
+- Khi đã duyệt: ghi lựa chọn vào cột `clip` (và `thu_tu` nếu cần) của `loi-thoai/tat-ca-cau.csv`, hoặc tạo `projects/<du-an>/danh-sach-dung.csv` với các cột `clip, thu_tu, file, bat_dau, ket_thuc`. Cột `file` là **mã clip**, không phải đường dẫn.
 
 ## Bước 6 — Dựng bản thô
 
@@ -72,3 +72,7 @@ Sửa mọi mục ❌. Nhắc người dùng làm phần người kiểm tra tro
 - Chạy `python3 pipeline/so_lieu.py --du-an projects/<du-an>` và báo số liệu cho người dùng.
 - Hỏi người dùng một bài học từ dự án này và ghi vào `playbook/nhat-ky-cai-tien.md`. Nếu bài học đòi sửa công thức ngách, đề xuất sửa cụ thể.
 - Nhắc chép hồ sơ dự án (`projects/<du-an>/`) lên Drive: **Editor - He thong hau ky/Du-An/<du-an>/Ho-So/**. Hồ sơ không bao giờ lên GitHub.
+
+## Nếu phải sửa script trong lúc dựng
+
+Chạy `python3 tests/test_pipeline.py` trước và sau khi sửa. Test hỏng thì không commit, báo người dùng.

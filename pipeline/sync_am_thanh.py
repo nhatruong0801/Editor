@@ -7,6 +7,10 @@ trong PROXY bằng tiếng micro tốt. File gốc không bị đụng tới.
 
 Lợi ích: dựng trên proxy có tiếng rõ, và Whisper chép lời chính xác hơn nhiều.
 
+LƯU Ý khi xuất bản cuối: nối lại proxy với file gốc (relink) sẽ trả về tiếng micro máy quay.
+Khi đó ghép tiếng micro tốt trong phần mềm dựng (Premiere: Synchronize > Audio; Resolve: Auto Sync Audio),
+hoặc dùng độ lệch đã ghi trong sync-am-thanh.csv.
+
 Kết quả: <du-an>/sync-am-thanh.csv (video, file âm thanh, độ lệch, độ tin cậy).
 
 Ví dụ:
@@ -20,7 +24,7 @@ import csv
 import subprocess
 from pathlib import Path
 
-from common import AUDIO_EXT, VIDEO_EXT, die, media_files, need, run
+from common import AUDIO_EXT, VIDEO_EXT, clip_id, die, media_files, need, run
 
 RATE = 8000        # tần số lấy mẫu khi so khớp
 ENV_RATE = 100     # độ phân giải đường bao âm lượng: 10ms
@@ -81,9 +85,8 @@ def main() -> None:
     ap.add_argument("--media", required=True)
     a = ap.parse_args()
     need("ffmpeg")
-    try:
-        import numpy  # noqa: F401
-    except ImportError:
+    import importlib.util
+    if importlib.util.find_spec("numpy") is None:
         die("Cần numpy: pip install numpy")
 
     project, media = Path(a.du_an), Path(a.media)
@@ -91,7 +94,7 @@ def main() -> None:
     audios = [p for p in media_files(raw, AUDIO_EXT)]
     if not audios:
         die("Không có file ghi âm riêng trong 01_Raw. Nhập bằng ingest.py --may AUDIO.")
-    proxies = [p for p in media_files(proxy_root, VIDEO_EXT) if p.stem.endswith("_proxy")]
+    proxies = media_files(proxy_root, VIDEO_EXT)
     if not proxies:
         die("Chưa có proxy. Chạy pipeline/proxy.py trước.")
 
@@ -105,7 +108,8 @@ def main() -> None:
     audio_envs = {p: envelope(p) for p in audios}
     rows = []
     for pv in proxies:
-        if pv.name in done:
+        cid = clip_id(pv.relative_to(proxy_root))
+        if cid in done:
             continue
         venv = envelope(pv, MAX_VIDEO_SEC)
         if len(venv) < ENV_RATE * 2:
@@ -115,13 +119,13 @@ def main() -> None:
         if conf >= MIN_CONFIDENCE:
             replace_audio(pv, audio, offset)
             result = "DA_GHEP"
-            print(f"   ✅ {pv.name} ← {audio.name}  lệch {offset:+.2f}s  (độ khớp {conf:.2f})")
-            stale = project / "analysis" / f"{pv.stem}.json"
+            print(f"   ✅ {cid} ← {audio.name}  lệch {offset:+.2f}s  (độ khớp {conf:.2f})")
+            stale = project / "analysis" / f"{cid}.json"
             stale.unlink(missing_ok=True)  # phân tích lại với tiếng tốt
         else:
             result = "KHONG_KHOP"
-            print(f"   ⚪ {pv.name}: không tìm thấy file ghi âm khớp (độ khớp cao nhất {conf:.2f})")
-        rows.append({"video": pv.name, "am_thanh": audio.name, "do_lech_giay": round(offset, 3),
+            print(f"   ⚪ {cid}: không tìm thấy file ghi âm khớp (độ khớp cao nhất {conf:.2f})")
+        rows.append({"video": cid, "am_thanh": str(audio.relative_to(raw)), "do_lech_giay": round(offset, 3),
                      "tin_cay": round(conf, 2), "ket_qua": result})
 
     new = not log_path.exists()

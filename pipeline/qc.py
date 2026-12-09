@@ -19,7 +19,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from common import duration, frame_rate, has_audio, load_project, load_recipe, need, probe, video_stream
+from common import duration, frame_rate, has_audio, load_recipe, need, probe, project_recipe, video_stream
 
 NAME_RULE = re.compile(r"^[A-Za-z0-9-]+_[A-Za-z0-9-]+_(\d+)x(\d+)_v\d{2,}\.[A-Za-z0-9]+$")
 
@@ -108,7 +108,7 @@ def main() -> None:
     need("ffmpeg")
 
     project = Path(a.du_an) if a.du_an else None
-    recipe = load_recipe(a.ngach or load_project(project)["ngach"])
+    recipe = load_recipe(a.ngach) if a.ngach else project_recipe(project)
 
     reports, failed = [], 0
     for f in a.files:
