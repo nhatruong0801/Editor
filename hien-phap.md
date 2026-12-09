@@ -9,6 +9,7 @@
 2. **Không ai được format thẻ nhớ** khi dữ liệu trên thẻ chưa có 2 bản đã kiểm tra checksum.
 3. Không copy footage bằng kéo-thả. Mọi lần copy phải có kiểm tra checksum và ghi log.
 4. Kho lưu trữ phải được chuyển sang phương tiện mới **tối đa 5 năm một lần**.
+5. **File dự án dựng** (Premiere, Resolve, CapCut...) được bảo vệ như footage: lưu cùng thư mục dự án, backup mỗi cuối ngày làm việc.
 
 ## Điều 2 — Hệ thống quan trọng hơn cá nhân
 
@@ -46,3 +47,11 @@
 1. Máy làm phần lặp lại: nhập dữ liệu, proxy, phân tích, lắp ghép theo công thức, kiểm tra kỹ thuật.
 2. Con người làm phần phán đoán: viết brief, viết công thức, duyệt, và cải tiến công thức.
 3. Không sản phẩm nào được đăng dưới tên tổ chức mà **chưa có ít nhất một người chịu trách nhiệm duyệt** (duyệt toàn bộ hoặc duyệt mẫu theo Điều 4.3).
+
+## Điều 8 — Con người trong khung hình có quyền của họ
+
+1. Không đăng hình ảnh hoặc giọng nói của một người khi **chưa có sự đồng ý** của họ (giấy đồng ý ký tên, hoặc thông báo quay phim rõ ràng tại sự kiện). Trẻ em cần đồng ý của cha mẹ hoặc người giám hộ.
+2. Người đã đồng ý có quyền **rút lại**. Khi họ yêu cầu, gỡ nội dung chưa đăng và dừng dùng trong sản phẩm mới.
+3. Lời phỏng vấn, biên bản, brief có tên khách hàng là **dữ liệu cá nhân và bí mật kinh doanh**: không đưa lên kho mã công khai, chỉ chia sẻ cho người cần biết.
+4. Mọi âm nhạc, font, hình ảnh của bên thứ ba phải có **giấy phép ghi lại được**. Không rõ nguồn thì không dùng.
+5. Gửi dữ liệu ra dịch vụ bên ngoài (cloud chép lời, AI, công cụ online) chỉ khi khách hàng không cấm và đã ghi trong brief.

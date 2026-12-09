@@ -135,3 +135,22 @@ def duration(info: dict) -> float:
         return float(info["format"]["duration"])
     except (KeyError, ValueError):
         return 0.0
+
+
+def _rate(value: str) -> float:
+    try:
+        num, den = value.split("/")
+        return float(num) / float(den) if float(den) else 0.0
+    except (ValueError, AttributeError):
+        return 0.0
+
+
+def frame_rate(info: dict) -> tuple[float, bool]:
+    """Trả về (fps trung bình, có phải VFR không).
+
+    VFR (frame rate thay đổi) hay gặp ở video điện thoại và quay màn hình: dễ lệch tiếng khi dựng.
+    """
+    v = video_stream(info) or {}
+    avg, nominal = _rate(v.get("avg_frame_rate", "0/0")), _rate(v.get("r_frame_rate", "0/0"))
+    vfr = bool(avg and nominal and abs(avg - nominal) / nominal > 0.01)
+    return (avg or nominal), vfr

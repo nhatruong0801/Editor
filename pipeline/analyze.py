@@ -114,20 +114,25 @@ def analyze_speech(path: Path) -> list[dict] | str:
     Đổi model bằng biến môi trường WHISPER_MODEL (small, medium, large-v3). Mặc định: small.
     Đổi ngôn ngữ bằng WHISPER_LANG (mặc định: vi).
     """
+    def keep(no_speech: float, logprob: float) -> bool:
+        # Whisper hay "bịa lời" trên nhạc/tiếng ồn: bỏ đoạn nó tự đánh giá là không có giọng hoặc không chắc
+        return not (no_speech > 0.6 or logprob < -1.0)
+
     size = os.environ.get("WHISPER_MODEL", "small")
     lang = os.environ.get("WHISPER_LANG", "vi")
     errors = []
     try:
         from faster_whisper import WhisperModel
         segs, _ = WhisperModel(size, compute_type="int8").transcribe(str(path), language=lang)
-        return [{"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()} for s in segs]
+        return [{"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()}
+                for s in segs if keep(s.no_speech_prob, s.avg_logprob)]
     except Exception as e:  # chưa cài, mạng chặn tải model...
         errors.append(f"faster-whisper: {type(e).__name__}")
     try:
         import whisper
         res = whisper.load_model(size).transcribe(str(path), language=lang, fp16=False)
         return [{"start": round(s["start"], 2), "end": round(s["end"], 2), "text": s["text"].strip()}
-                for s in res["segments"]]
+                for s in res["segments"] if keep(s["no_speech_prob"], s["avg_logprob"])]
     except Exception as e:
         errors.append(f"openai-whisper: {type(e).__name__}")
     return "BO_QUA: " + "; ".join(errors)

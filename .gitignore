@@ -10,3 +10,9 @@
 *.r3d
 __pycache__/
 .DS_Store
+
+# Hồ sơ dự án (brief có tên khách, lời phỏng vấn, log) KHÔNG lên Git.
+# GitHub chỉ giữ luật: hiến pháp, playbook, công thức, script.
+# Hồ sơ dự án lưu cùng media trên ổ Master và Drive (xem playbook/quyen-va-du-lieu.md).
+projects/*
+!projects/_mau/

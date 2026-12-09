@@ -6,12 +6,15 @@ Python 3.10+ và FFmpeg. Không cần cài thư viện nào khác cho phần lõ
 |---|---|---|
 | `new_project.py` | 1. Brief | Tạo thư mục dự án từ `projects/_mau`, tạo sẵn cấu trúc media |
 | `ingest.py` | 3. Nhập dữ liệu | Copy vào nhiều ổ, kiểm tra SHA-256, đổi tên chuẩn, ghi `ingest-log.csv`, báo có được format thẻ không |
-| `proxy.py` | 4. Proxy | Tạo proxy 1080p ProRes Proxy vào `09_Proxy/` |
+| `proxy.py` | 4. Proxy | Tạo proxy 1080p ProRes Proxy vào `09_Proxy/`, tự ép video VFR (điện thoại) về frame rate cố định |
 | `analyze.py` | 5. Phân tích | Tìm cảnh cắt, đoạn nhiều chuyển động, đoạn âm thanh to, lời nói, beat (theo công thức ngách) → `goi-y-canh.csv` |
 | `xuat_loi.py` | 6. Chọn cảnh | Xuất lời thoại thành phụ đề `.srt` và `bien-ban.md` để chọn câu (dùng cho phỏng vấn, vlog) |
+| `sync_am_thanh.py` | 4b. Ghép âm thanh | Ghép tiếng micro cài áo / máy ghi âm riêng vào proxy bằng so khớp sóng âm |
+| `dung_tho.py` | 7–8. Lắp ghép | Dựng bản thô từ danh sách câu đã chọn: cắt, nối, đổi tỉ lệ khung, phụ đề, chuẩn âm lượng → `03_Review/` |
+| `so_lieu.py` | 11. Rút kinh nghiệm | Báo cáo đạt lần đầu, số phiên bản, thời gian, lỗi hay gặp |
 | `run.py` | 4 + 5 | Chạy proxy và phân tích một lần |
 | `kiem_tra_may.py` | — | Kiểm tra máy đã cài đủ FFmpeg, Whisper, librosa chưa |
-| `qc.py` | 9. Kiểm tra | Tên file, thời lượng, tỉ lệ khung, độ to âm thanh, đỉnh âm, khung đen |
+| `qc.py` | 9. Kiểm tra | Tên file, thời lượng, tỉ lệ khung, codec, frame rate, bitrate, độ to âm thanh, đỉnh âm, khung đen; ghi `so-lieu-qc.csv` |
 
 ## Cài đặt
 
@@ -66,11 +69,29 @@ python3 pipeline/qc.py --du-an projects/2026-12_Gala-Cuoi-Nam \
     /Volumes/MASTER_1/2026-12_Gala-Cuoi-Nam/03_Review/*.mp4
 ```
 
-## Chưa làm (giai đoạn 3–4)
+## Luồng phỏng vấn đầy đủ (có micro cài áo)
 
-- **Tự lắp bản dựng thô** từ `goi-y-canh.csv` theo `cau_truc` của công thức (xuất EDL/OTIO để mở trong Premiere/Resolve).
-- **Chạy theo lô** 1–100 clip với chế độ duyệt mẫu.
-- **Thư mục theo dõi**: thả footage vào là máy tự chạy.
+```bash
+D=projects/2026-12_Phong-van-CEO; M=/Volumes/MASTER_1/2026-12_Phong-van-CEO
+python3 pipeline/ingest.py --nguon <thư mục video> --ngay 1 --may A     --dich ... --du-an $D
+python3 pipeline/ingest.py --nguon <thư mục ghi âm> --ngay 1 --may AUDIO --dich ... --du-an $D
+python3 pipeline/proxy.py --media $M
+python3 pipeline/sync_am_thanh.py --du-an $D --media $M     # bỏ qua nếu không thu âm riêng
+python3 pipeline/run.py --du-an $D --media $M --bo-proxy    # phân tích + chép lời
+python3 pipeline/xuat_loi.py --du-an $D                     # → loi-thoai/tat-ca-cau.csv
+#   mở tat-ca-cau.csv, điền cột "clip" (1, 2, Hook...) cho câu muốn dùng
+python3 pipeline/dung_tho.py --du-an $D --media $M --danh-sach $D/loi-thoai/tat-ca-cau.csv
+python3 pipeline/qc.py --du-an $D $M/03_Review/*.mp4
+python3 pipeline/so_lieu.py --du-an $D
+```
+
+## Giới hạn đã biết
+
+- **Chép lời:** Whisper có thể "bịa lời" trên đoạn nhạc hoặc ồn. Đoạn Whisper tự chấm không chắc chắn bị bỏ, nhưng vẫn phải đọc lại biên bản.
+- **Bản thô cắt giữa khung:** chưa nhận diện khuôn mặt. Người được quay đứng lệch thì phải chỉnh khung trong phần mềm dựng.
+- **Ghép âm thanh:** cần micro máy quay có thu tiếng (dù nhỏ) để so khớp. Video câm không ghép được.
+- **Màu:** proxy và bản thô không chuyển màu Log (S-Log, V-Log...) sang màu chuẩn.
+- **Chưa làm:** chạy theo lô với duyệt mẫu tự động, thư mục theo dõi tự chạy.
 
 ## Nguyên tắc khi sửa pipeline
 

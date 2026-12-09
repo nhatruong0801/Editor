@@ -11,6 +11,7 @@ Ví dụ:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import re
 import subprocess
@@ -18,7 +19,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from common import duration, has_audio, load_project, load_recipe, need, probe, video_stream
+from common import duration, frame_rate, has_audio, load_project, load_recipe, need, probe, video_stream
 
 NAME_RULE = re.compile(r"^[A-Za-z0-9-]+_[A-Za-z0-9-]+_(\d+)x(\d+)_v\d{2,}\.[A-Za-z0-9]+$")
 
@@ -68,6 +69,18 @@ def check(path: Path, recipe: dict) -> dict:
             named = f"{m.group(1)}x{m.group(2)}"
             add("Tên khớp tỉ lệ", ratios.get(named) is None or abs(w / h - ratios[named]) < 0.01,
                 f"tên ghi {named}, video {w}x{h}")
+        codec = v.get("codec_name", "?")
+        add("Codec video", codec in ("h264", "hevc"), f"{codec} (nền tảng mạng xã hội cần h264 hoặc hevc)")
+        fps, vfr = frame_rate(info)
+        add("Frame rate", 23 <= fps <= 60 and not vfr,
+            f"{fps:.2f} fps" + (" — VFR, dễ lệch tiếng" if vfr else "") + " (cho phép 23–60, cố định)")
+        try:
+            kbps = int(v.get("bit_rate") or info["format"]["bit_rate"]) / 1000
+        except (KeyError, ValueError, TypeError):
+            kbps = 0
+        # Chỉ bắt file xuất hỏng (bitrate quá thấp làm vỡ hình). Nội dung đơn giản nén tốt nên bitrate thấp là bình thường.
+        need_kbps = 8000 if max(w, h) >= 3000 else 2000
+        add("Bitrate", kbps >= need_kbps, f"{kbps / 1000:.1f} Mbps (tối thiểu {need_kbps / 1000:.0f} Mbps)")
         gaps = black_gaps(path, total)
         add("Khung đen giữa video", not gaps, "không có" if not gaps else f"{len(gaps)} đoạn: {gaps[:3]}")
     else:
@@ -107,6 +120,16 @@ def main() -> None:
         failed += not r["dat"]
 
     if project:
+        log = project / "so-lieu-qc.csv"  # số liệu cho pipeline/so_lieu.py
+        new = not log.exists()
+        with log.open("a", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            if new:
+                w.writerow(["thoi_gian", "file", "dat", "so_loi", "loi"])
+            for r in reports:
+                bad = [c["tieu_chi"] for c in r["kiem_tra"] if not c["dat"]]
+                w.writerow([datetime.now().isoformat(timespec="seconds"), Path(r["file"]).name,
+                            int(r["dat"]), len(bad), "; ".join(bad)])
         out = project / "qc" / f"qc_{datetime.now():%Y%m%d-%H%M%S}.json"
         out.parent.mkdir(exist_ok=True)
         out.write_text(json.dumps(reports, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -12,9 +12,10 @@ Dùng skill `dung-clip` (`.claude/skills/dung-clip/SKILL.md`), đi đủ các b�
 
 ## Quy tắc khi sửa repo
 
-- Không bao giờ đưa file media vào Git (`.gitignore` đã chặn).
+- Không bao giờ đưa file media hoặc hồ sơ dự án (`projects/*` trừ `_mau`) vào Git. `.gitignore` đã chặn; không được dùng `git add -f` để vượt qua.
 - Không ghi mật khẩu hay thông tin truy cập vào repo.
 - Đổi công cụ thì không đổi đầu vào/đầu ra của công đoạn.
 - Mở ngách mới bằng cách thêm file trong `recipes/`, không viết quy trình mới.
 - Mọi script phải chạy lại được an toàn và không ghi đè footage gốc.
+- Dựng bản thô bằng `pipeline/dung_tho.py`, không tự gọi FFmpeg.
 - Người dùng giao tiếp bằng tiếng Việt.

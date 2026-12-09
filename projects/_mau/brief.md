@@ -35,6 +35,15 @@ Viết thành câu trả lời có/không. Editor tự quyết mọi thứ khôn
 
 - [ ] 
 
+## Quyền và dữ liệu
+
+| Mục | Nội dung |
+|---|---|
+| Giấy đồng ý đã thu | |
+| Người yêu cầu không quay | |
+| Được gửi dữ liệu ra cloud / AI không? | Có / Không |
+| Nguồn nhạc và giấy phép | |
+
 ## Ngoại lệ so với công thức ngách
 
 (Ghi rõ lý do và người quyết định — Hiến pháp, Điều 6.2.)

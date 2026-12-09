@@ -4,6 +4,7 @@
 Chạy sau run.py / analyze.py. Kết quả nằm trong <du-an>/loi-thoai/:
   <file>.srt       phụ đề, kéo thẳng vào Premiere / Resolve / CapCut
   bien-ban.md      toàn bộ lời thoại kèm mốc thời gian, để đọc và đánh dấu câu hay (paper edit)
+  tat-ca-cau.csv   mọi câu, mỗi câu một dòng: điền cột "clip" cho câu muốn dùng rồi chạy dung_tho.py
 
 Ví dụ:
     python3 pipeline/xuat_loi.py --du-an projects/2026-12_Phong-Van-CEO
@@ -11,6 +12,7 @@ Ví dụ:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -44,6 +46,7 @@ def main() -> None:
     md = ["# Biên bản lời thoại", "",
           "> Đọc, đánh dấu `[x]` câu muốn dùng. Mốc thời gian là phút:giây trong file gốc.", ""]
     count = 0
+    table = []
 
     for f in files:
         data = json.loads(f.read_text(encoding="utf-8"))
@@ -57,11 +60,20 @@ def main() -> None:
         md += [f"## {clip}", ""]
         md += [f"- [ ] `{short(s['start'])}–{short(s['end'])}` {s['text']}" for s in segs]
         md.append("")
+        table += [{"clip": "", "thu_tu": "", "file": clip, "bat_dau": s["start"], "ket_thuc": s["end"],
+                   "loi": s["text"]} for s in segs]
         count += 1
 
     (out_dir / "bien-ban.md").write_text("\n".join(md), encoding="utf-8")
+    csv_path = out_dir / "tat-ca-cau.csv"
+    if not csv_path.exists():  # không ghi đè lựa chọn người dùng đã điền
+        with csv_path.open("w", newline="", encoding="utf-8-sig") as fh:  # utf-8-sig: Excel đọc đúng dấu
+            w = csv.DictWriter(fh, fieldnames=["clip", "thu_tu", "file", "bat_dau", "ket_thuc", "loi"])
+            w.writeheader()
+            w.writerows(table)
     print(f"✅ Xuất lời thoại {count}/{len(files)} file → {out_dir}/")
-    print("   Mở bien-ban.md để chọn câu, kéo file .srt vào phần mềm dựng để có phụ đề.")
+    print("   Mở bien-ban.md để đọc, kéo file .srt vào phần mềm dựng để có phụ đề.")
+    print("   Muốn máy dựng bản thô: điền cột 'clip' trong tat-ca-cau.csv rồi chạy dung_tho.py.")
 
 
 if __name__ == "__main__":

@@ -10,6 +10,15 @@
 | Master 2 | SSD (khác ổ) | Bàn làm việc của DIT | Ngay khi nhập thẻ, cùng lúc với Master 1 |
 | Bản thứ 3 | HDD | **Nơi khác** (khách sạn, xe, văn phòng) | Cuối mỗi ngày |
 
+## File dự án dựng (Premiere, Resolve, CapCut...)
+
+File dự án chứa hàng chục giờ công dựng, được bảo vệ như footage (Hiến pháp, Điều 1.5):
+
+- Lưu trong `02_Assets/du-an-dung/` của thư mục media dự án, **không** lưu trên Desktop.
+- Bật tự lưu của phần mềm dựng: mỗi 5–10 phút.
+- Cuối mỗi ngày làm việc: copy file dự án sang Master 2 và ổ bản thứ 3 cùng lúc với footage.
+- Đặt tên theo phiên bản: `<Du-An>_<Loai>_v03.prproj`, không ghi đè phiên bản cũ.
+
 ## Sau dự án
 
 | Bản | Phương tiện | Vị trí |

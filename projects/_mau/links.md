@@ -4,6 +4,7 @@
 
 | Thứ | Vị trí |
 |---|---|
+| Thư mục dự án trên Drive (Editor - He thong hau ky/Du-An/...) | |
 | Thư mục review (Drive / Frame.io) | |
 | Thư mục giao hàng | |
 | Master 1 (tên ổ, ai giữ) | |

@@ -29,6 +29,16 @@ python3 pipeline/run.py --du-an projects/2026-12_Gala-Cuoi-Nam --media /Volumes/
 
 Chi tiết: [`pipeline/README.md`](pipeline/README.md).
 
+## Dữ liệu nằm ở đâu
+
+| Thứ | Nơi |
+|---|---|
+| Luật, quy trình, công thức, script | GitHub (repo này) |
+| Hồ sơ dự án, bản review, bản giao | Google Drive: **Editor - He thong hau ky** |
+| Footage gốc, file dự án dựng | Ổ Master theo 3-2-1 |
+
+Hồ sơ dự án **không bao giờ** lên GitHub (`.gitignore` đã chặn `projects/`).
+
 ## Bản đồ thư mục
 
 ```
@@ -42,6 +52,8 @@ playbook/             Quy trình chuẩn (người đọc)
   checklist-giao-hang.md  Cổng kiểm tra trước khi giao
   su-kien-nhieu-ngay.md Kịch bản vận hành event (4 người, 4K, nhiều ngày)
   ke-nhiem.md           Kế nhiệm và diễn tập vắng mặt
+  quyen-va-du-lieu.md   Giấy đồng ý, bản quyền, dữ liệu cá nhân
+  do-luong.md           4 chỉ số và nhịp rà soát
   nhat-ky-cai-tien.md   Mỗi dự án trả lại một bài học
 recipes/              Công thức ngách (người và máy cùng đọc)
 pipeline/             Script tự động (Python + FFmpeg)
@@ -54,7 +66,7 @@ projects/_mau/        Khung một dự án
 |---|---|---|
 | 1. Viết ra | Hiến pháp, playbook, công thức 8 ngách | ✅ Có khung |
 | 2. Tự động phần kỹ thuật | Nhập dữ liệu, proxy, phân tích, QC | 🟡 Script nền đã có |
-| 3. Tự động chọn cảnh và lắp ghép | AI chọn cảnh theo công thức, dựng bản thô | ⬜ Chưa làm |
+| 3. Tự động chọn cảnh và lắp ghép | Chép lời, ghép âm thanh, dựng bản thô từ câu đã chọn | 🟡 Có script, chưa thử footage thật |
 | 4. Chạy theo lô | 1–100 clip, duyệt mẫu | ⬜ Chưa làm |
 
 > **Đừng tự động hóa một quy trình chưa từng được viết ra.**

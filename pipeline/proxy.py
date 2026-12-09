@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from common import VIDEO_EXT, die, media_files, need, run
+from common import VIDEO_EXT, die, frame_rate, media_files, need, probe, run
 
 
 def proxy_path(media: Path, raw_file: Path) -> Path:
@@ -19,12 +19,18 @@ def proxy_path(media: Path, raw_file: Path) -> Path:
     return media / "09_Proxy" / rel.parent / f"{raw_file.stem}_proxy.mov"
 
 
-def make_proxy(src: Path, dst: Path, height: int = 1080) -> None:
+def make_proxy(src: Path, dst: Path, height: int = 1080) -> bool:
+    """Tạo proxy. Video VFR được ép về frame rate cố định (CFR) để không lệch tiếng.
+
+    Trả về True nếu file gốc là VFR.
+    """
     dst.parent.mkdir(parents=True, exist_ok=True)
     tmp = dst.with_suffix(".tmp.mov")
+    fps, vfr = frame_rate(probe(src))
+    cfr = ["-fps_mode", "cfr", "-r", f"{round(fps, 3)}"] if vfr and fps else []
     run([
         "ffmpeg", "-y", "-v", "error", "-i", str(src),
-        "-map", "0:v:0", "-map", "0:a?",
+        "-map", "0:v:0", "-map", "0:a?", *cfr,
         "-vf", f"scale=-2:'min({height},ih)'",
         "-c:v", "prores_ks", "-profile:v", "0", "-pix_fmt", "yuv422p10le",
         "-c:a", "pcm_s16le",
@@ -32,6 +38,7 @@ def make_proxy(src: Path, dst: Path, height: int = 1080) -> None:
         str(tmp),
     ])
     tmp.rename(dst)  # chỉ đổi tên khi xong, tránh proxy dở dang
+    return vfr
 
 
 def build_all(media: Path) -> list[Path]:
@@ -39,15 +46,19 @@ def build_all(media: Path) -> list[Path]:
     raw = media / "01_Raw"
     if not raw.is_dir():
         die(f"Không thấy {raw}")
-    made = []
+    made, vfr_files = [], []
     for f in media_files(raw, VIDEO_EXT):
         dst = proxy_path(media, f)
         if dst.exists():
             continue
         print(f"🎞  Proxy: {f.name}")
-        make_proxy(f, dst)
+        if make_proxy(f, dst):
+            vfr_files.append(f.name)
+            print("   ⚠️  File gốc là VFR (frame rate thay đổi) — proxy đã được ép về CFR.")
         made.append(dst)
     print(f"✅ Proxy xong: {len(made)} file mới.")
+    if vfr_files:
+        print(f"⚠️  {len(vfr_files)} file VFR. Dựng trên PROXY, không dựng thẳng trên file gốc, để tránh lệch tiếng.")
     return made
 
 
