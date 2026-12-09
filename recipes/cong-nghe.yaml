@@ -1,0 +1,19 @@
+# Công thức ngách: Công nghệ
+# Người và máy cùng đọc file này. Giữ định dạng PHẲNG: mỗi dòng một khóa,
+# danh sách viết trên một dòng dạng [a, b]. Khóa có dấu (*) là máy dùng.
+
+ngach: cong-nghe  # (*)
+muc_dich: "Giải thích hoặc review sản phẩm công nghệ cho người xem ra quyết định"
+tin_hieu: [loi_noi, canh_cat]  # (*)
+nhip: "vua"
+hook: "Kết quả hoặc câu hỏi gây tò mò trong 3 giây đầu"
+cau_truc: [hook, van_de, demo, so_sanh, ket_luan]
+khoanh_khac_bat_buoc: [can_canh_san_pham, demo_thuc_te]
+nhac: "Electronic nhẹ, 100-120 BPM, không lấn lời"
+mau_sac: "Sạch, trung tính, sắc nét"
+phu_de: "Từ khóa kỹ thuật in đậm, có chú thích thông số"
+dinh_dang_xuat: [16x9, 9x16]  # (*)
+thoi_luong_giay: [45, 600]  # (*)
+loudness_lufs: -14  # (*)
+ty_le_duyet_mau: 0.1  # (*)
+nguong_loi_toi_da: 0.1  # (*)

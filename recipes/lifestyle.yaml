@@ -1,0 +1,19 @@
+# Công thức ngách: Lifestyle
+# Người và máy cùng đọc file này. Giữ định dạng PHẲNG: mỗi dòng một khóa,
+# danh sách viết trên một dòng dạng [a, b]. Khóa có dấu (*) là máy dùng.
+
+ngach: lifestyle  # (*)
+muc_dich: "Truyền cảm hứng về một phong cách sống"
+tin_hieu: [loi_noi, canh_cat, do_on]  # (*)
+nhip: "cham"
+hook: "Hình ảnh đẹp nhất hoặc một câu nói chạm cảm xúc"
+cau_truc: [hook, boi_canh, trai_nghiem, thong_diep]
+khoanh_khac_bat_buoc: [khong_gian, chi_tiet, con_nguoi]
+nhac: "Acoustic, lo-fi, 70-100 BPM"
+mau_sac: "Ấm, tương phản thấp"
+phu_de: "Chữ mảnh, tối giản"
+dinh_dang_xuat: [9x16, 4x5]  # (*)
+thoi_luong_giay: [15, 90]  # (*)
+loudness_lufs: -14  # (*)
+ty_le_duyet_mau: 0.1  # (*)
+nguong_loi_toi_da: 0.1  # (*)

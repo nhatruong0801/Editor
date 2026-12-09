@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Tạo proxy 1080p (ProRes Proxy) cho mọi video trong 01_Raw để dựng mượt trên laptop.
+
+File đã có proxy sẽ được bỏ qua, nên chạy lại bao nhiêu lần cũng được.
+
+Ví dụ:
+    python3 pipeline/proxy.py --media /Volumes/MASTER_1/2026-12_Gala-Cuoi-Nam
+"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from common import VIDEO_EXT, die, media_files, need, run
+
+
+def proxy_path(media: Path, raw_file: Path) -> Path:
+    rel = raw_file.relative_to(media / "01_Raw")
+    return media / "09_Proxy" / rel.parent / f"{raw_file.stem}_proxy.mov"
+
+
+def make_proxy(src: Path, dst: Path, height: int = 1080) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_suffix(".tmp.mov")
+    run([
+        "ffmpeg", "-y", "-v", "error", "-i", str(src),
+        "-map", "0:v:0", "-map", "0:a?",
+        "-vf", f"scale=-2:'min({height},ih)'",
+        "-c:v", "prores_ks", "-profile:v", "0", "-pix_fmt", "yuv422p10le",
+        "-c:a", "pcm_s16le",
+        "-map_metadata", "0", "-timecode", "00:00:00:00",
+        str(tmp),
+    ])
+    tmp.rename(dst)  # chỉ đổi tên khi xong, tránh proxy dở dang
+
+
+def build_all(media: Path) -> list[Path]:
+    need("ffmpeg")
+    raw = media / "01_Raw"
+    if not raw.is_dir():
+        die(f"Không thấy {raw}")
+    made = []
+    for f in media_files(raw, VIDEO_EXT):
+        dst = proxy_path(media, f)
+        if dst.exists():
+            continue
+        print(f"🎞  Proxy: {f.name}")
+        make_proxy(f, dst)
+        made.append(dst)
+    print(f"✅ Proxy xong: {len(made)} file mới.")
+    return made
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--media", required=True, help="Thư mục media của dự án (chứa 01_Raw)")
+    build_all(Path(ap.parse_args().media))
+
+
+if __name__ == "__main__":
+    main()

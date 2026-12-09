@@ -1,0 +1,12 @@
+# Không bao giờ đưa media lên Git
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.mxf
+*.MXF
+*.wav
+*.braw
+*.r3d
+__pycache__/
+.DS_Store

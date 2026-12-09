@@ -1,0 +1,19 @@
+# Công thức ngách: Nhạc / Biểu diễn
+# Người và máy cùng đọc file này. Giữ định dạng PHẲNG: mỗi dòng một khóa,
+# danh sách viết trên một dòng dạng [a, b]. Khóa có dấu (*) là máy dùng.
+
+ngach: nhac  # (*)
+muc_dich: "Truyền tải bài hát hoặc màn biểu diễn"
+tin_hieu: [beat, canh_cat, do_on]  # (*)
+nhip: "cat_dung_phach"
+hook: "Đoạn điệp khúc hoặc drop"
+cau_truc: [intro, verse, chorus, bridge, outro]
+khoanh_khac_bat_buoc: [can_mat_ca_si, nhac_cong, khan_gia]
+nhac: "Chính là bài hát, không thêm nhạc nền"
+mau_sac: "Theo cảm xúc bài hát"
+phu_de: "Lời bài hát nếu được yêu cầu"
+dinh_dang_xuat: [16x9, 9x16]  # (*)
+thoi_luong_giay: [15, 360]  # (*)
+loudness_lufs: -14  # (*)
+ty_le_duyet_mau: 0.1  # (*)
+nguong_loi_toi_da: 0.1  # (*)

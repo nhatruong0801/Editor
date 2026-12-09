@@ -1,0 +1,19 @@
+# Công thức ngách: Highlight
+# Người và máy cùng đọc file này. Giữ định dạng PHẲNG: mỗi dòng một khóa,
+# danh sách viết trên một dòng dạng [a, b]. Khóa có dấu (*) là máy dùng.
+
+ngach: highlight  # (*)
+muc_dich: "Gom các khoảnh khắc mạnh nhất trong thời gian ngắn nhất"
+tin_hieu: [do_on, canh_cat, chuyen_dong, beat]  # (*)
+nhip: "rat_nhanh"
+hook: "Khoảnh khắc mạnh thứ hai (giữ mạnh nhất cho cuối)"
+cau_truc: [hook, tang_dan, dinh, ket]
+khoanh_khac_bat_buoc: [tieng_ho_reo, khoanh_khac_thang]
+nhac: "Trap hoặc EDM, 128-150 BPM"
+mau_sac: "Tương phản cao"
+phu_de: "Chữ lớn, nhấn mạnh con số"
+dinh_dang_xuat: [9x16, 16x9]  # (*)
+thoi_luong_giay: [15, 60]  # (*)
+loudness_lufs: -14  # (*)
+ty_le_duyet_mau: 0.1  # (*)
+nguong_loi_toi_da: 0.1  # (*)

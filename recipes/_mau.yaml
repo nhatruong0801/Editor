@@ -1,0 +1,19 @@
+# Công thức ngách: MẪU — copy file này để tạo ngách mới
+# Người và máy cùng đọc file này. Giữ định dạng PHẲNG: mỗi dòng một khóa,
+# danh sách viết trên một dòng dạng [a, b]. Khóa có dấu (*) là máy dùng.
+
+ngach: _mau  # (*)
+muc_dich: "Mô tả một câu: video này phục vụ ai, để làm gì"
+tin_hieu: [loi_noi, canh_cat]  # (*)
+nhip: "vua"
+hook: "Mô tả 3 giây đầu"
+cau_truc: [mo_dau, than, ket]
+khoanh_khac_bat_buoc: []
+nhac: "Thể loại, BPM"
+mau_sac: "Mô tả look"
+phu_de: "Kiểu chữ, vị trí"
+dinh_dang_xuat: [9x16, 16x9]  # (*)
+thoi_luong_giay: [15, 60]  # (*)
+loudness_lufs: -14  # (*)
+ty_le_duyet_mau: 0.1  # (*)
+nguong_loi_toi_da: 0.1  # (*)

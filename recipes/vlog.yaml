@@ -1,0 +1,19 @@
+# Công thức ngách: Vlog
+# Người và máy cùng đọc file này. Giữ định dạng PHẲNG: mỗi dòng một khóa,
+# danh sách viết trên một dòng dạng [a, b]. Khóa có dấu (*) là máy dùng.
+
+ngach: vlog  # (*)
+muc_dich: "Kể chuyện cá nhân, tạo kết nối với người xem"
+tin_hieu: [loi_noi, canh_cat]  # (*)
+nhip: "vua"
+hook: "Câu nói hoặc tình huống mở ra câu chuyện"
+cau_truc: [hook, boi_canh, hanh_trinh, cao_trao, suy_ngam]
+khoanh_khac_bat_buoc: [noi_vao_camera, b_roll_dia_diem]
+nhac: "Indie, lo-fi, 80-110 BPM"
+mau_sac: "Tự nhiên, ấm"
+phu_de: "Toàn bộ lời nói, cắt theo cụm ý"
+dinh_dang_xuat: [16x9, 9x16]  # (*)
+thoi_luong_giay: [60, 900]  # (*)
+loudness_lufs: -14  # (*)
+ty_le_duyet_mau: 0.1  # (*)
+nguong_loi_toi_da: 0.1  # (*)

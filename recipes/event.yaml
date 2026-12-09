@@ -1,0 +1,19 @@
+# Công thức ngách: Event / Aftermovie
+# Người và máy cùng đọc file này. Giữ định dạng PHẲNG: mỗi dòng một khóa,
+# danh sách viết trên một dòng dạng [a, b]. Khóa có dấu (*) là máy dùng.
+
+ngach: event  # (*)
+muc_dich: "Lưu giữ và quảng bá toàn bộ sự kiện"
+tin_hieu: [canh_cat, do_on, loi_noi, beat]  # (*)
+nhip: "nhanh_dan"
+hook: "Cảnh mở màn hoặc khoảnh khắc vỡ òa"
+cau_truc: [hook, chuan_bi, mo_man, hoat_dong, cao_trao, ket_cam_xuc]
+khoanh_khac_bat_buoc: [logo, toan_canh_venue, khach_moi, vo_tay, nha_tai_tro]
+nhac: "Epic hoặc anthem, 120-130 BPM"
+mau_sac: "Theo nhận diện thương hiệu sự kiện"
+phu_de: "Tối giản, chỉ tên sự kiện và thông điệp"
+dinh_dang_xuat: [16x9, 9x16]  # (*)
+thoi_luong_giay: [90, 300]  # (*)
+loudness_lufs: -14  # (*)
+ty_le_duyet_mau: 0.1  # (*)
+nguong_loi_toi_da: 0.1  # (*)

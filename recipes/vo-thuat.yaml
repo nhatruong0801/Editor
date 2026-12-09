@@ -1,0 +1,19 @@
+# Công thức ngách: Võ thuật
+# Người và máy cùng đọc file này. Giữ định dạng PHẲNG: mỗi dòng một khóa,
+# danh sách viết trên một dòng dạng [a, b]. Khóa có dấu (*) là máy dùng.
+
+ngach: vo-thuat  # (*)
+muc_dich: "Thể hiện kỹ thuật, sức mạnh và tinh thần võ"
+tin_hieu: [chuyen_dong, do_on, canh_cat]  # (*)
+nhip: "cat_theo_don_danh"
+hook: "Một đòn đẹp nhất, có slow-motion"
+cau_truc: [hook, chuan_bi, ky_thuat, doi_khang, ket]
+khoanh_khac_bat_buoc: [chao_vo, don_ket_lieu, slow_motion]
+nhac: "Epic hoặc trống, 140-160 BPM, cắt đúng phách"
+mau_sac: "Tương phản cao, tối"
+phu_de: "Tên kỹ thuật, chữ in đậm"
+dinh_dang_xuat: [9x16, 16x9]  # (*)
+thoi_luong_giay: [30, 180]  # (*)
+loudness_lufs: -14  # (*)
+ty_le_duyet_mau: 0.1  # (*)
+nguong_loi_toi_da: 0.1  # (*)

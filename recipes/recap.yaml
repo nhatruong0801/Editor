@@ -1,0 +1,19 @@
+# Công thức ngách: Recap
+# Người và máy cùng đọc file này. Giữ định dạng PHẲNG: mỗi dòng một khóa,
+# danh sách viết trên một dòng dạng [a, b]. Khóa có dấu (*) là máy dùng.
+
+ngach: recap  # (*)
+muc_dich: "Tóm tắt một ngày hoặc một hoạt động cho người không có mặt"
+tin_hieu: [canh_cat, do_on, loi_noi]  # (*)
+nhip: "nhanh_dan"
+hook: "Khoảnh khắc đông vui nhất trong ngày"
+cau_truc: [hook, mo_dau, hoat_dong_chinh, cao_trao, cam_on]
+khoanh_khac_bat_buoc: [toan_canh, dien_gia, khan_gia_phan_ung]
+nhac: "Pop hoặc corporate tích cực, 110-128 BPM"
+mau_sac: "Tươi, rõ màu thương hiệu"
+phu_de: "Tên phiên, tên người nói"
+dinh_dang_xuat: [16x9, 9x16]  # (*)
+thoi_luong_giay: [60, 180]  # (*)
+loudness_lufs: -14  # (*)
+ty_le_duyet_mau: 0.1  # (*)
+nguong_loi_toi_da: 0.1  # (*)
