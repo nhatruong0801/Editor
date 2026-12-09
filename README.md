@@ -7,7 +7,8 @@
 
 | Tầng | Nằm ở đâu | Ai giữ | Đổi khi nào |
 |---|---|---|---|
-| **1. Hiến pháp** | [`hien-phap.md`](hien-phap.md) | Người sáng lập + hội đồng | Gần như không bao giờ |
+| **1. Hiến pháp** | [`TOM-TAT.md            Tóm tắt trạng thái + toàn bộ lệnh (đọc đầu tiên)
+hien-phap.md`](hien-phap.md) | Người sáng lập + hội đồng | Gần như không bao giờ |
 | **2. Playbook** | [`playbook/`](playbook/) + [`recipes/`](recipes/) | Trưởng hậu kỳ | Rà soát mỗi quý |
 | **3. Máy chạy** | [`pipeline/`](pipeline/) | Người phụ trách kỹ thuật | Khi có công cụ tốt hơn |
 
