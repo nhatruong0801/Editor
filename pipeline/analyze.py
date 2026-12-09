@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import statistics
 import subprocess
@@ -108,20 +109,28 @@ def analyze_loudness(path: Path) -> list[dict]:
 
 
 def analyze_speech(path: Path) -> list[dict] | str:
+    """Chép lời. Thử faster-whisper trước, lỗi (chưa cài, không tải được model) thì thử openai-whisper.
+
+    Đổi model bằng biến môi trường WHISPER_MODEL (small, medium, large-v3). Mặc định: small.
+    Đổi ngôn ngữ bằng WHISPER_LANG (mặc định: vi).
+    """
+    size = os.environ.get("WHISPER_MODEL", "small")
+    lang = os.environ.get("WHISPER_LANG", "vi")
+    errors = []
     try:
         from faster_whisper import WhisperModel
-        model = WhisperModel("small", compute_type="int8")
-        segs, _ = model.transcribe(str(path), language="vi")
+        segs, _ = WhisperModel(size, compute_type="int8").transcribe(str(path), language=lang)
         return [{"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()} for s in segs]
-    except ImportError:
-        pass
+    except Exception as e:  # chưa cài, mạng chặn tải model...
+        errors.append(f"faster-whisper: {type(e).__name__}")
     try:
         import whisper
-        res = whisper.load_model("small").transcribe(str(path), language="vi")
+        res = whisper.load_model(size).transcribe(str(path), language=lang, fp16=False)
         return [{"start": round(s["start"], 2), "end": round(s["end"], 2), "text": s["text"].strip()}
                 for s in res["segments"]]
-    except ImportError:
-        return "BO_QUA: chưa cài faster-whisper hoặc openai-whisper"
+    except Exception as e:
+        errors.append(f"openai-whisper: {type(e).__name__}")
+    return "BO_QUA: " + "; ".join(errors)
 
 
 def analyze_beats(path: Path) -> list[float] | str:

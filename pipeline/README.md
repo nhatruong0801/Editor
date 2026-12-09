@@ -28,6 +28,9 @@ pip install faster-whisper librosa
 python3 pipeline/kiem_tra_may.py --day-du
 ```
 
+> **Chọn model:** mặc định `small`. Cần chép chính xác hơn thì chạy `WHISPER_MODEL=medium python3 pipeline/run.py ...`
+> (chậm hơn khoảng 2–3 lần). Phỏng vấn tiếng Anh: thêm `WHISPER_LANG=en`.
+>
 > **Lưu ý tốc độ:** chép lời bằng Whisper trên CPU chạy khoảng 0.3–1 lần thời lượng video (model `small`).
 > Event 4 ngày có thể có hàng chục giờ footage: chỉ bật `loi_noi` cho ngách thật sự cần (có người nói),
 > hoặc chạy qua đêm. Máy có GPU NVIDIA hoặc Mac chip M chạy nhanh hơn nhiều.
